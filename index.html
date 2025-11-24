@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping List App</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 20px 0;
+    }
+
+    .container-fluid {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2) !important;
+    }
+
+    h1 {
+      color: #667eea;
+      font-weight: bold;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px !important;
+    }
+
+    #item,
+    #editInput {
+      border: 2px solid #667eea;
+      border-radius: 8px;
+      padding: 12px;
+      transition: all 0.3s ease;
+    }
+
+    #item:focus,
+    #editInput:focus {
+      border-color: #764ba2;
+      box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25) !important;
+      transform: translateY(-2px);
+    }
+
+    .btn-dark {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      padding: 10px;
+      font-weight: 600;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-dark:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .alert-success {
+      background: linear-gradient(135deg, #56CCF2 0%, #2F80ED 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    .item-container {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 10px;
+      border-left: 4px solid #667eea;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .item-container:hover {
+      transform: translateX(5px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .item-text {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #333;
+      margin: 0;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+      border: none;
+      border-radius: 6px;
+      margin-left: 5px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-danger:hover {
+      transform: scale(1.05);
+      box-shadow: 0 3px 10px rgba(255, 107, 107, 0.4);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #ffd93d 0%, #ffb627 100%);
+      border: none;
+      border-radius: 6px;
+      margin-left: 5px;
+      color: #333;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-warning:hover {
+      transform: scale(1.05);
+      box-shadow: 0 3px 10px rgba(255, 182, 39, 0.4);
+      color: #000;
+    }
+
+    .modal-content {
+      border-radius: 15px;
+      border: none;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 15px 15px 0 0;
+    }
+
+    .modal-title {
+      font-weight: 600;
+    }
+
+    .btn-close {
+      filter: brightness(0) invert(1);
+    }
+
+    #errorMessage {
+      font-size: 0.9rem;
+      font-weight: 600;
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      25% {
+        transform: translateX(-5px);
+      }
+
+      75% {
+        transform: translateX(5px);
+      }
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    }
+
+    .btn-secondary {
+      background: #6c757d;
+      border: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container-fluid col-lg-6 col-md-8 col-10 mx-auto rounded-3 mt-lg-5 mt-md-4 mt-3 p-lg-4 p-3 shadow">
+    <h1 class="text-center text-decoration-underline my-2">Shopping List</h1>
+    <input type="text" id="item" placeholder="Add am item here" class="form-control shadow-none form-control-sm my-2">
+    <small id="errorMessage" class="text-danger" style="display: none;">This input cannot be empty!</small>
+    <button class="btn btn-sm btn-dark w-100 my-2" onclick="addItem()">Submit</button>
+    <div class="alert alert-success p-2 text-center mt-5" id="showInfo">Items added will be displayed here...</div>
+    <div id="show"></div>
+
+  </div>
+
+  <!-- Button trigger modal -->
+  <!-- <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
+  Launch demo modal
+</button> -->
+
+  <!-- Modal -->
+  <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="exampleModalLabel">Edit Item</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="text" id="editInput" placeholder="Enter new item here"
+            class="form-control shadow-none form-control-sm my-2">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" onclick="editGangan()" class="btn btn-primary" data-bs-dismiss="modal">Save
+            changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+<script>
+  const allItems = []
+  let editIndex = 0;
+
+  const addItem = () => {
+    if (item.value.trim() === '') {
+      // alert('empty input')
+      errorMessage.style.display = 'block'
+    } else {
+      errorMessage.style.display = 'none'
+      showInfo.style.display = 'none'
+
+      allItems.push(item.value)
+      // console.log(allItems);
+      displayItems()
+      item.value = ''
+    }
+  }
+
+  const deleteItem = (index) => {
+    console.log(index);
+    const confirmMessage = confirm('Are you sure you want to delete this item?')
+    console.log(confirmMessage);
+    if (confirmMessage) {
+      allItems.splice(index, 1)
+      console.log(allItems);
+      displayItems()
+    } else {
+      displayItems()
+    }
+  }
+
+  const editItem = (index) => {
+    console.log(index);
+    editIndex = index
+
+  }
+  const editGangan = () => {
+    if (editInput.value == '') {
+      alert('Item cannot be empty')
+    }
+    else {
+      // alert(editInput.value)
+      allItems.splice(editIndex, 1, editInput.value)
+      displayItems()
+    }
+  }
+
+  function displayItems() {
+    show.innerHTML = ''
+    for (i = 0; i < allItems.length; i++) {
+      show.innerHTML += `
+                <div class="item-container">
+                    <p class="item-text">${i + 1}. ${allItems[i]}</p>
+                    <div>
+                        <button onclick="editItem(${i})" data-bs-toggle="modal" data-bs-target="#exampleModal" class="btn btn-sm btn-warning">Edit</button>
+                        <button onclick="deleteItem(${i})" class="btn btn-sm btn-danger">Delete</button>
+                    </div>
+                </div>
+            `
+    }
+  }
+
+  const foods = ['Amala', 'Iyan', 'Banku', 'Eba', 'Semo']
+  // foods.splice(startingIndex, numberOfItemsToDelete, replacement)
+  foods.splice(1, 2, 'Meat Pie')
+  console.log(foods);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+  integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js"
+  integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" crossorigin="anonymous"></script>
+
+</html>
